@@ -15,7 +15,7 @@ Choose one to five policies, pick what matters to you and follow any page refere
 Use a recent Mac with Git and Python 3.15. The release was tested on Apple Silicon with Python 3.15.3. Node.js and Chrome are needed for the browser tests only. There is no frontend build step.
 
 ```sh
-git clone --branch v1.0.0 --single-branch https://github.com/Demarco504/Icompare.git cybervibecheck
+git clone --branch main --single-branch https://github.com/Demarco504/Icompare.git cybervibecheck
 cd cybervibecheck
 python3 -m venv .venv
 . .venv/bin/activate
@@ -106,4 +106,8 @@ These are proposed milestones. V1 includes only the features described above.
 
 ## License
 
-No open-source license has been applied to the project. Third-party software retains its [own license terms](docs/DEPENDENCIES.md).
+CyberVibeCheck is licensed under the [MIT License](LICENSE). Copyright © 2026 Jose DeMarco.
+
+You may use, modify and distribute the software, including commercially. Keep the copyright and permission notices with copies or substantial portions of the software. The software is provided without warranty.
+
+The original `v1.0.0` tag predates the license file. The application code on `main` at the time of licensing is identical to that release. Third-party software and model weights retain their [own license terms](docs/DEPENDENCIES.md).
