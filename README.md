@@ -2,7 +2,7 @@
 
 **Compare cyber insurance policies on your own computer.**
 
-Founder · Jose DeMarco &nbsp; | &nbsp; Version · 1.0.0 &nbsp; | &nbsp; Local AI · Optional
+Founder · DeMarco Castilo &nbsp; | &nbsp; Version · 1.0.0 &nbsp; | &nbsp; Local AI · Optional
 
 A lower price can come with a smaller payout limit. A policy can cover a risk only if the business follows a particular rule. CyberVibeCheck helps small business owners, people reviewing insurance for the first time and anyone preparing for a broker meeting find these trade-offs in their own PDFs.
 
