@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Policy scanner | CyberVibeCheck</title>
+  <link rel="icon" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/results.css">
+  <script defer src="/static/policy.js"></script>
+  <script defer src="/static/comparison.js"></script>
+  <script defer src="/static/scoring.js"></script>
+  <script defer src="/static/priorities.js"></script>
+  <script defer src="/static/recommendations.js"></script>
+  <script defer src="/static/recommendation-view.js"></script>
+  <script defer src="/static/brief.js"></script>
+  <script defer src="/static/executive.js"></script>
+  <script defer src="/static/results.js"></script>
+  <script defer src="/static/matches.js"></script>
+  <script defer src="/static/scanner.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="scan" viewBox="0 0 24 24">
+      <path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3M3 12h18"/>
+    </symbol>
+    <symbol id="chart" viewBox="0 0 24 24">
+      <path d="M3 3v16q0 2 2 2h16M8 16v-5m5 5V4m5 12V8"/>
+    </symbol>
+    <symbol id="help" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6q-1.5.8-1.5 2M12 17v.1"/>
+    </symbol>
+    <symbol id="spark" viewBox="0 0 24 24">
+      <path d="M10 4c.9 6.1 2.4 7.7 8.5 8.5C12.4 13.4 10.9 15 10 21c-.9-6-2.4-7.6-8.5-8.5C7.6 11.7 9.1 10.1 10 4ZM19 2v5m-2.5-2.5h5M20 16v4m-2-2h4"/>
+    </symbol>
+    <symbol id="upload" viewBox="0 0 24 24">
+      <path d="M6 18a5 5 0 0 1-.9-9.8A7 7 0 0 1 18.7 9a4.6 4.6 0 0 1-.7 9m-6 3V10m-4 4 4-4 4 4"/>
+    </symbol>
+    <symbol id="folder" viewBox="0 0 24 24">
+      <path d="M2 18V6a2 2 0 0 1 2-2h5l2.5 3H19q2 0 2 2v1M2 18q0 2 2 2h15q1.5 0 1.9-1.6l1.5-6.6Q23 10 21 10H6.5Q5 10 4.6 11.5Z"/>
+    </symbol>
+    <symbol id="lock" viewBox="0 0 24 24">
+      <rect x="4.5" y="10.5" width="15" height="11" rx="2.5"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v2"/>
+    </symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="document" viewBox="0 0 24 24">
+      <path d="M4 4q0-2 2-2h8l6 6v12q0 2-2 2H6q-2 0-2-2ZM14 2v6h6M8 12h8m-8 4h6"/>
+    </symbol>
+  </svg>
+  <header>
+    <div class="bar">
+      <a class="brand" href="#scanner"><img alt="" src="/static/mark.svg" width="38" height="38">CyberVibeCheck</a>
+      <nav aria-label="Main">
+        <a href="#scanner" aria-current="page"><svg aria-hidden="true"><use href="#scan"/></svg>Scanner</a>
+        <a href="#results"><svg aria-hidden="true"><use href="#chart"/></svg>Results</a>
+      </nav>
+      <button class="help" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#help"/></svg>How it works</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="scanner" aria-labelledby="scanner-title">
+      <div class="hero">
+        <div>
+          <p class="welcome"><svg aria-hidden="true"><use href="#spark"/></svg>Welcome to CyberVibeCheck</p>
+          <h1 id="scanner-title" tabindex="-1">Compare your cyber<br> insurance policies</h1>
+          <p class="lead">See what you pay, what’s covered and what to ask your broker.</p>
+        </div>
+        <img class="art" src="/static/policies.svg" alt="" width="440" height="320">
+      </div>
+      <div class="panel">
+        <div id="drop-zone">
+          <span class="cloud"><svg aria-hidden="true"><use href="#upload"/></svg></span>
+          <h2>Add your policy PDFs</h2>
+          <p id="file-help">Choose 1 to 5 files. Use one PDF per policy.<span class="drag"> You can also drop files here.</span></p>
+          <input type="file" id="policies" accept=".pdf,application/pdf" multiple hidden>
+          <button class="choose primary" aria-describedby="file-help"><svg aria-hidden="true"><use href="#folder"/></svg><span>Choose Files</span></button>
+        </div>
+        <p role="alert" id="error" tabindex="-1" aria-atomic="true"></p>
+        <div class="selection" hidden>
+          <h2>Selected files <span id="count"></span></h2>
+          <ul id="files"></ul>
+          <label class="review-option">
+            <input type="checkbox" id="ai-review">
+            <span>Use AI on this Mac for an extra check. This may take a few minutes.</span>
+          </label>
+          <section id="priorities" aria-labelledby="priority-title">
+            <div class="priority-head">
+              <div>
+                <h2 id="priority-title" tabindex="-1">What matters most to you?</h2>
+                <p id="priority-hint">Pick any to compare your policies. No numbers needed. You can also skip this step.</p>
+              </div>
+              <button type="button" id="priority-action" aria-controls="priority-options risk-options">Skip this step</button>
+            </div>
+            <div id="priority-options" class="choice-grid" role="group" aria-labelledby="priority-title" aria-describedby="priority-hint">
+              <button type="button" value="lower_premiums" aria-pressed="false">
+                <span><b>Lower premiums</b>Pay less for the policy.</span>
+              </button>
+              <button type="button" value="lower_deductibles" aria-pressed="false">
+                <span><b>Lower deductibles</b>Pay less out of pocket.</span>
+              </button>
+              <button type="button" value="higher_coverage_limits" aria-pressed="false">
+                <span><b>Higher limits</b>The policy can pay more.</span>
+              </button>
+              <button type="button" value="shorter_waiting_periods" aria-pressed="false">
+                <span><b>Shorter waits</b>Get coverage sooner.</span>
+              </button>
+              <button type="button" value="claim_requirements" aria-pressed="false">
+                <span><b>Claim rules</b>Have time to report a claim.</span>
+              </button>
+              <button type="button" value="cyber_risks" aria-pressed="false" aria-controls="risk-options" aria-expanded="false">
+                <span><b>Cyber risks</b>Pick the risks to cover.</span>
+              </button>
+            </div>
+            <div id="risk-options" role="group" aria-labelledby="risk-title" hidden>
+              <h3 id="risk-title">Which risks matter to you?</h3>
+              <p>Pick one or more risks for your score.</p>
+              <div class="choice-grid">
+                <button type="button" value="ransomware" aria-pressed="false">
+                  <span><b>Ransomware</b>Hackers lock my files and ask for money.</span>
+                </button>
+                <button type="button" value="data_breach" aria-pressed="false">
+                  <span><b>Data breach</b>Someone gets private data without asking.</span>
+                </button>
+                <button type="button" value="business_interruption" aria-pressed="false">
+                  <span><b>Lost income</b>A cyber attack stops my work.</span>
+                </button>
+                <button type="button" value="social_engineering_fraud" aria-pressed="false">
+                  <span><b>Money scams</b>Someone tricks me into sending money.</span>
+                </button>
+              </div>
+            </div>
+            <details id="match-goals" hidden>
+              <summary id="goals-title">Set your own goals (optional)</summary>
+              <p>Fill in any goal you want. Leave it blank to compare two or more policies.</p>
+              <p id="money-hint">For dollars, type a number like 1500. For other money, use the sign or code in your PDF, like £ or CAD.</p>
+              <div class="goal-grid">
+                <label hidden>Most I’ll pay per year
+                  <input data-goal="lower_premiums" aria-describedby="money-hint" autocomplete="off" maxlength="32">
+                </label>
+                <label hidden>Most I’ll pay for each deductible
+                  <input data-goal="lower_deductibles" aria-describedby="money-hint" autocomplete="off" maxlength="32">
+                </label>
+                <label hidden>Lowest total limit I’ll accept
+                  <input data-goal="higher_coverage_limits" aria-describedby="money-hint" autocomplete="off" maxlength="32">
+                </label>
+                <label hidden>Longest wait I’ll accept (hours)
+                  <input data-goal="shorter_waiting_periods" inputmode="decimal" autocomplete="off" maxlength="12">
+                </label>
+                <label hidden>Shortest claim notice limit I’ll accept (hours)
+                  <input data-goal="claim_requirements" aria-describedby="notice-hint" inputmode="decimal" autocomplete="off" maxlength="12">
+                  <span id="notice-hint">We check the stated deadline. You may need to report sooner.</span>
+                </label>
+              </div>
+            </details>
+            <a id="view-matches" class="outline" href="#results" hidden>See results without a new scan</a>
+          </section>
+        </div>
+        <div id="scan-progress" tabindex="-1" role="group" aria-labelledby="progress-title" aria-describedby="progress-hint" hidden>
+          <h2 id="progress-title"></h2>
+          <progress aria-labelledby="progress-title"></progress>
+          <p id="progress-hint"></p>
+          <span id="elapsed" aria-live="off"></span>
+        </div>
+        <div class="actions">
+          <p><svg aria-hidden="true"><use href="#lock"/></svg>Your files stay on this device.</p>
+          <button class="outline" id="analyze" aria-describedby="scan-note"><svg aria-hidden="true"><use href="#spark"/></svg><span>Analyze Policies</span></button>
+        </div>
+      </div>
+      <p class="note" id="scan-note">Choose your files first. Then select Analyze Policies.</p>
+      <noscript>Turn on JavaScript to choose files and view the dashboard.</noscript>
+    </section>
+
+    <section id="results" aria-labelledby="results-title" hidden>
+      <div class="results-overview">
+      <div class="summary results-head">
+        <div>
+          <div class="results-title-line">
+            <h1 id="results-title" tabindex="-1" aria-label="Your Policy results" aria-describedby="scan-outcome">Your Policy Results</h1>
+            <span id="results-count" hidden></span>
+          </div>
+          <p id="results-subtitle" hidden>We compared your policies based on what matters to you.</p>
+        </div>
+        <div class="results-actions">
+          <a href="#scanner"><span aria-hidden="true">←</span> Back to scanner</a>
+          <a class="edit-goals" href="#priorities" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4m6 0h8M3 17h10m6 0h2"/><circle cx="10" cy="7" r="3"/><circle cx="16" cy="17" r="3"/></svg>
+            <span>Edit choices</span>
+          </a>
+        </div>
+      </div>
+      <div id="outcome" hidden>
+        <p id="scan-outcome"></p>
+        <button id="check-files" class="reference" hidden>Check files</button>
+      </div>
+      <div id="policy-options" hidden></div>
+      <div class="results-foot" hidden>
+        <p id="fit-note"></p>
+        <button id="see-comparison" type="button">Compare details <span aria-hidden="true">↓</span></button>
+      </div>
+      </div>
+      <p id="source-help" class="lead" hidden>Select a page number to read the words in your PDF.</p>
+      <section id="priority-summary" aria-labelledby="choices-title" hidden>
+        <div class="priority-head">
+          <div>
+            <h2 id="choices-title">Your choices</h2>
+            <p id="choices-help">Change your choices or goals to update your match.</p>
+          </div>
+          <a href="#priorities">Edit choices</a>
+        </div>
+        <ul></ul>
+      </section>
+      <section id="recommendation" class="panel" aria-labelledby="recommendation-title" hidden></section>
+      <section id="matches" aria-labelledby="match-title" hidden>
+        <h2 id="match-title">How well each policy fits</h2>
+        <p id="match-method"></p>
+        <p>Each choice needs clear evidence. A missing detail does not mean a risk is excluded.</p>
+        <p class="match-note">The score checks your choices. It does not rate how well we read the PDF. Even a 100% match may leave gaps in your coverage.</p>
+        <div id="match-cards"></div>
+      </section>
+      <section id="comparison" hidden aria-labelledby="compare-title">
+        <h2 id="compare-title" tabindex="-1"></h2>
+        <p id="compare-warning" hidden></p>
+        <div id="compare-topics" role="group" aria-label="What to compare"></div>
+        <p id="compare-help" aria-live="polite" aria-atomic="true"></p>
+        <p id="compare-key"><b>Not found</b> means we could not find the answer. You may still have coverage.
+          <b>Needs review</b> means a detail is unclear or the PDF gives different answers.</p>
+        <div class="panel compare-panel">
+          <div id="compare-controls" hidden>
+            <button class="outline" id="previous-policy" aria-controls="compare-scroll" aria-label="Show previous policy">←</button>
+            <span id="compare-range" aria-live="polite"></span>
+            <button class="outline" id="next-policy" aria-controls="compare-scroll" aria-label="Show next policy">→</button>
+          </div>
+          <div id="compare-scroll" role="region" aria-labelledby="compare-title" tabindex="0">
+            <table id="compare-table" role="table" aria-describedby="compare-help compare-key"></table>
+          </div>
+        </div>
+      </section>
+      <div class="panel">
+        <h2 id="files-title" tabindex="-1">Selected files</h2>
+        <p id="empty">Choose 1 to 5 PDFs on the scanner. Then select Analyze Policies.</p>
+        <ul id="result-files"></ul>
+      </div>
+      <section id="policy-details" aria-labelledby="policy-title" hidden>
+        <div class="summary">
+          <h2 id="policy-title">Policy details</h2>
+          <label>Policy <select id="policy-picker"></select></label>
+        </div>
+        <p>“Confirmed” means the PDF states the detail. “Not found” means we missed it or it wasn’t in the text. Check the page before you rely on it.</p>
+        <p id="partial-note" hidden>Some pages could not be read. Check those pages in your original PDF.</p>
+        <section class="panel" id="review-results" aria-label="Local AI review" hidden></section>
+        <div id="policy-cards"></div>
+      </section>
+    </section>
+    <p class="sr-only" id="announcer" role="status" aria-atomic="true"></p>
+  </main>
+
+  <dialog aria-labelledby="guide-title">
+    <form method="dialog">
+      <button class="icon-button" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
+      <h2 id="guide-title">How it works</h2>
+      <ol>
+        <li><strong>Choose your PDFs</strong>Pick 1 to 5 files. Use one file per policy. We can’t read words in pictures.</li>
+        <li><strong>Check your list</strong>Add or remove files. Pick what matters to you, or skip this step.</li>
+        <li><strong>Select Analyze Policies</strong>Keep this tab open while we read your files. You can ask AI to help find more details.</li>
+        <li><strong>Check the results</strong>Pick a topic, like Costs. Select a page number to read the PDF. For a ranking, choose what matters and compare two or more files.</li>
+        <li><strong>Explore any policy</strong>Choose a policy to see its key points. Copy the questions to ask your broker.</li>
+      </ol>
+      <p>The app reads your files on this device. Reload the page to clear your list, choices and text.</p>
+      <button class="primary">Got it</button>
+    </form>
+  </dialog>
+  <dialog id="source" aria-labelledby="source-title" aria-describedby="source-file">
+    <form method="dialog">
+      <button class="icon-button" aria-label="Close source"><svg aria-hidden="true"><use href="#close"/></svg></button>
+      <h2 id="source-title"></h2>
+      <p id="source-file" dir="auto"></p>
+      <div class="page-text" role="region" aria-label="Full page text" tabindex="0" dir="auto"></div>
+      <button class="primary">Done</button>
+    </form>
+  </dialog>
+  <dialog id="policy-report" aria-labelledby="report-title">
+    <div class="report-head">
+      <div class="report-name">
+        <span>Executive summary</span>
+        <h2 id="report-title" tabindex="-1" aria-describedby="report-match"></h2>
+      </div>
+      <div id="report-match"></div>
+      <button type="button" class="close-report" aria-label="Close report">
+        <svg aria-hidden="true"><use href="#close"/></svg>Close
+      </button>
+    </div>
+    <div id="report-content"></div>
+    <button type="button" class="primary">Back to results</button>
+  </dialog>
+  <template id="file-row">
+    <li><svg aria-hidden="true"><use href="#document"/></svg><bdi></bdi>
+      <button class="icon-button">Remove</button>
+    </li>
+  </template>
+  <template id="reading">
+    <li>
+      <div class="file-name"><svg aria-hidden="true"><use href="#document"/></svg><bdi></bdi></div>
+      <p class="file-status"></p>
+      <details>
+        <summary>View text by page</summary>
+        <label>PDF page <select></select></label>
+        <div class="page-text" role="region" aria-label="Page text" tabindex="0" dir="auto"></div>
+      </details>
+    </li>
+  </template>
+</body>
+</html>

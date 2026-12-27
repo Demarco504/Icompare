@@ -1,0 +1,92 @@
+// Browser checks with synthetic files. Called after the comparison suite.
+import assert from "node:assert/strict";
+
+export async function testMatches({evaluate, checkPage, send, requests}) {
+  const before = requests.length;
+  const navigate = selector => evaluate(`new Promise(resolve => {
+    window.addEventListener("hashchange", () => resolve(), {once:true});
+    el("${selector}").click();
+  })`);
+  const scores = () => evaluate("Array.from(document.querySelectorAll('.match-value'), b => b.innerText)");
+  const insufficient = "Insufficient information";
+  assert(await evaluate("el('#matches').hidden && !el('.match-card')"));
+  await evaluate(`selectFiles(false, 'Declarations.pdf', 'North.pdf', 'Schedule.pdf', 'Wrapped.pdf', 'Policy B.PDF');
+    window.setGoal = (key, text) => {
+      const input = el('[data-goal="' + key + '"]');
+      input.value = text;
+      input.dispatchEvent(new Event('change'));
+    };
+    for (const button of el('#priority-options').children) button.click();
+    el('#goals-title').click();
+    el('[value=ransomware]').click();
+    setGoal('lower_premiums', '-10');`);
+  assert(await evaluate("el('[data-goal=lower_premiums]').getAttribute('aria-invalid') === 'true'"));
+  await evaluate(`setGoal('lower_premiums', '1850');
+    setGoal('lower_deductibles', '2500');
+    setGoal('higher_coverage_limits', '$1,800,000');
+    setGoal('shorter_waiting_periods', '8');
+    setGoal('claim_requirements', '48');
+    el('#match-goals').scrollIntoView({block:'center'});`);
+  assert(await evaluate("!el('#match-goals').hidden && !el('[data-goal][aria-invalid=true]')"));
+  await checkPage("match-goals-phone", 390, 844);
+  await send("Emulation.setDeviceMetricsOverride", {width:1280, height:900, mobile:false, deviceScaleFactor:1});
+  await evaluate("el('#match-goals').scrollIntoView({block:'center'})");
+  await checkPage("goals-filled", 1280, 900);
+  assert.deepEqual(requests.slice(before), []);
+  await navigate("#analyze");
+  assert.deepEqual(await scores(), ["100% match", "50% match", insufficient, insufficient, insufficient]);
+  assert(await evaluate("el('#recommendation').dataset.state === 'incomplete' && !el('.rec-policy')"));
+  assert(await evaluate(`!!el('#matches .match-note') && el('#matches').innerText.includes('100% match may leave gaps') &&
+    !el('#match-cards').textContent.includes('confidence')`));
+  await evaluate(`window.cardAt = n => el('#match-cards').children[n];
+    el('#matches').scrollIntoView(); cardAt(0).querySelector('summary').focus()`);
+  await checkPage("match-scores", 1280, 900);
+  await send("Input.dispatchKeyEvent", {type:"keyDown", key:"Enter", windowsVirtualKeyCode:13, text:"\r"});
+  assert(await evaluate("cardAt(0).open && cardAt(0).innerText.includes('6 ÷ 6 × 100 = 100%')"));
+  assert(await evaluate(`cardAt(0).querySelectorAll('.match-row').length === 6 &&
+    [...cardAt(0).querySelectorAll('.match-row')].every(r => r.querySelector('.reference'))`));
+  await evaluate("cardAt(0).scrollIntoView()");
+  await checkPage("match-proof", 1280, 960);
+  await checkPage("match-tablet", 768, 1024);
+  await checkPage("match-small", 320, 680);
+  await evaluate("cardAt(0).querySelector('[data-choice=ransomware] button').click()");
+  assert.equal(await evaluate("el('#source-title').textContent"), "PDF page 2");
+  assert.equal(await evaluate("el('#source p').textContent"), "Declarations.pdf");
+  assert.equal(await evaluate("el('#source .quote').textContent"), "Ransomware Coverage: Included");
+  await evaluate(`el('#source .primary').click(); cardAt(0).open = false;
+    cardAt(1).open = true; cardAt(2).open = true; cardAt(3).open = true;`);
+  assert(await evaluate("!!cardAt(1).querySelector('.excluded') && !!cardAt(2).querySelector('.conflict')"));
+  assert(await evaluate("!!cardAt(3).querySelector('.missing') && !cardAt(3).querySelector('.excluded')"));
+  await evaluate("cardAt(2).querySelectorAll('[data-choice=lower_premiums] button')[0].click()");
+  assert.equal(await evaluate("el('#source .quote').textContent"), "Annual premium $1,200");
+  await evaluate("el('#source .primary').click(); cardAt(2).querySelectorAll('[data-choice=lower_premiums] button')[1].click()");
+  assert.equal(await evaluate("el('#source .quote').textContent"), "Annual premium: $1,600");
+  assert.equal(await evaluate("el('#source p').textContent"), "Schedule.pdf");
+  await evaluate("el('#source .primary').click(); cardAt(3).querySelector('[data-choice=claim_requirements] button:last-child').click()");
+  assert.equal(await evaluate("el('#source-title').textContent"), "PDF page 2");
+  assert.equal(await evaluate("el('#source .quote').textContent"), "within 48 hours of discovery.");
+  await evaluate("el('#source .primary').click()");
+  await navigate("#priority-summary a");
+  await evaluate("setGoal('lower_premiums', '1700'); el('[value=business_interruption]').click()");
+  assert(await evaluate("!el('#view-matches').hidden"));
+  await navigate("#view-matches");
+  assert.deepEqual(await scores(), ["75% match", insufficient, insufficient, insufficient, insufficient]);
+  await navigate("#priority-summary a");
+  await evaluate("el('#files li:nth-child(2) button').click()");
+  await navigate("nav a:last-child");
+  assert.deepEqual(await scores(), ["75% match", insufficient, insufficient, insufficient]);
+  await navigate("#priority-summary a");
+  await evaluate(`el('#priority-action').click(); el('[value=cyber_risks]').click(); el('[value=ransomware]').click()`);
+  await navigate("#view-matches");
+  assert.deepEqual(await scores(), ["100% match", "0% match", insufficient, insufficient]);
+  await navigate("#priority-summary a");
+  await evaluate("el('#priority-action').click()");
+  assert(await evaluate("el('#match-goals').hidden && [...document.querySelectorAll('[data-goal]')].every(input => !input.value)"));
+  await navigate("nav a:last-child");
+  assert(await evaluate("el('#matches').hidden && !el('.match-card') && !el('#comparison').hidden && el('#recommendation').hidden && !el('#recommendation').textContent"));
+  await navigate(".results-head a");
+  await evaluate("while (el('#files button')) el('#files button').click()");
+  assert(await evaluate("!localStorage.length && !sessionStorage.length"));
+  assert.deepEqual(requests.slice(before), ["http://127.0.0.1:8000/api/extract"]);
+  console.log("Passed: five independent scores, goals, equal weights, evidence links, edit without scanning, cleanup and privacy");
+}

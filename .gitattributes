@@ -1,0 +1,3 @@
+# Preserve exact PDF byte offsets and image data on checkout.
+*.pdf binary
+*.png binary
